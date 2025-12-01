@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wealthstory: Market Scenario Quiz</title>
+    <style>
+        :root {
+            --brand-gradient-start: #E94057;
+            --brand-gradient-end: #F27121;
+            --brand-dark: #2d2d2d;
+            --brand-light: #f4f4f4;
+            --success: #28a745;
+            --error: #dc3545;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #fcfcfc;
+            color: var(--brand-dark);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        /* Layout Containers */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            background: white;
+            border-bottom: 1px solid #eee;
+        }
+
+        .logo-container {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 10px;
+        }
+
+        .brand-name {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .scenario-tag {
+            background: linear-gradient(135deg, var(--brand-gradient-start), var(--brand-gradient-end));
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        /* Grid Layout for Desktop */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        @media (min-width: 768px) {
+            .content-grid {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        /* Quiz Card Styles */
+        .quiz-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #eee;
+            border-radius: 3px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--brand-gradient-start), var(--brand-gradient-end));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            border-color: var(--brand-gradient-start);
+            background: #fff5f5;
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda;
+            border-color: var(--success);
+            color: #155724;
+        }
+
+        .option-btn.wrong {
+            background-color: #f8d7da;
+            border-color: var(--error);
+            color: #721c24;
+        }
+
+        .feedback-box {
+            margin-top: 15px;
+            padding: 15px;
+            background: #eef7fe;
+            border-radius: 8px;
+            border-left: 4px solid var(--brand-gradient-start);
+            display: none; /* Hidden by default */
+        }
+
+        .next-btn {
+            background: var(--brand-dark);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            margin-top: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            display: none;
+            width: 100%;
+        }
+
+        /* Sidebar/Takeaway Styles */
+        .sidebar {
+            background: #fff;
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid #eee;
+            height: fit-content;
+        }
+
+        .sidebar h3 {
+            margin-top: 0;
+            color: var(--brand-gradient-start);
+        }
+
+        .learning-item {
+            margin-bottom: 15px;
+            padding-left: 10px;
+            border-left: 2px solid #ddd;
+        }
+        
+        .learning-item strong {
+            display: block;
+            color: #333;
+        }
+
+        .learning-item span {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Results Section */
+        #result-section {
+            text-align: center;
+            display: none;
+        }
+
+        .score-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--brand-gradient-start), var(--brand-gradient-end));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0 auto 20px;
+        }
+
+        .whatsapp-btn {
+            background-color: #25D366;
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            box-shadow: 0 4px 6px rgba(37, 211, 102, 0.3);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 40px 20px;
+            background: #333;
+            color: white;
+        }
+
+        .cta-btn {
+            background: white;
+            color: #333;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-top: 10px;
+            display: inline-block;
+        }
+        
+        .disclaimer {
+            font-size: 0.7rem;
+            color: #aaa;
+            margin-top: 30px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <div class="logo-container">
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="rocketGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#E94057;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#F27121;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M 15 45 L 35 80 L 50 60 L 65 80 L 85 45 L 75 45 L 65 65 L 50 45 L 35 65 L 25 45 Z" fill="url(#rocketGrad)" />
+                    <path d="M 50 25 C 45 40, 45 55, 35 65 L 50 75 L 65 65 C 55 55, 55 40, 50 25 Z" fill="url(#rocketGrad)" />
+                    <circle cx="50" cy="45" r="4" fill="white" />
+                </svg>
+            </div>
+            <div class="brand-name">Wealthstory</div>
+            <div class="scenario-tag">Scenario: The Market Dips 5%</div>
+        </div>
+    </header>
+
+    <main class="container content-grid">
+        
+        <section class="quiz-card">
+            
+            <div id="quiz-box">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress"></div>
+                </div>
+                
+                <div id="question-container">
+                    <h2 class="question-text" id="question">Loading...</h2>
+                    <div class="options-list" id="options"></div>
+                </div>
+
+                <div class="feedback-box" id="feedback"></div>
+                <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question</button>
+            </div>
+
+            <div id="result-section">
+                <div class="score-circle" id="score-display">0/5</div>
+                <h2>Quiz Complete!</h2>
+                <p id="score-message">Let's see how prepared you are for market volatility.</p>
+                
+                <a href="#" class="whatsapp-btn" id="whatsapp-share" target="_blank">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                    Share Score on WhatsApp
+                </a>
+            </div>
+        </section>
+
+        <aside class="sidebar">
+            <h3>🧠 Smart Investor Insights</h3>
+            
+            <div class="learning-item">
+                <strong>📉 Volatility is the Fee</strong>
+                <span>Market drops are not a bug; they are a feature. This volatility is the "admission fee" for long-term returns.</span>
+            </div>
+
+            <div class="learning-item">
+                <strong>🛒 Buying at a Discount</strong>
+                <span>When the market falls 5%, your SIP buys more units for the same price. This is Rupee Cost Averaging in action.</span>
+            </div>
+
+            <div class="learning-item">
+                <strong>⏳ Time > Timing</strong>
+                <span>Historically, missing just the 10 best days in the market can cut your returns by half. Stay invested.</span>
+            </div>
+            
+            <div class="learning-item">
+                <strong>🧘 Emotional Control</strong>
+                <span>The biggest risk isn't the market; it's your reaction to it. Silence the noise.</span>
+            </div>
+
+        </aside>
+    </main>
+
+    <footer>
+        <h3>Wealthstory</h3>
+        <p>Guidance for your financial journey.</p>
+        <p>📞 9999999999 | ✉️ info@wealthstory.com</p>
+        <a href="tel:9999999999" class="cta-btn">Book a 10-min Review Call</a>
+        
+        <div class="disclaimer">
+            <p>Disclaimer: Mutual Fund investments are subject to market risks, read all scheme related documents carefully. The scenarios presented above are for educational purposes only and do not constitute financial advice.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Quiz Data
+        const questions = [
+            {
+                question: "The market just fell 5% this week. What happens to your ongoing SIP?",
+                options: [
+                    "I should stop it to prevent losses.",
+                    "It buys more units automatically.",
+                    "I should withdraw my money immediately."
+                ],
+                correct: 1,
+                explanation: "Correct! When markets fall, NAV prices drop. Your fixed SIP amount buys MORE units. This averages down your buying cost."
+            },
+            {
+                question: "Historically, after every major market crash, the market has eventually...",
+                options: [
+                    "Gone to zero.",
+                    "Stayed flat forever.",
+                    "Recovered and reached new highs."
+                ],
+                correct: 2,
+                explanation: "Correct! History shows that while markets are volatile in the short run, they have an upward trajectory in the long run."
+            },
+            {
+                question: "Your goal (e.g., Retirement) is 15 years away. A 5% drop today matters because:",
+                options: [
+                    "It doesn't really matter.",
+                    "It means I will retire poor.",
+                    "I need to change my strategy immediately."
+                ],
+                correct: 0,
+                explanation: "Spot on. For long-term goals (10+ years), short-term fluctuations are just noise. You have plenty of time for recovery."
+            },
+            {
+                question: "What is the best strategy during a market correction?",
+                options: [
+                    "Panic selling.",
+                    "Checking your portfolio every hour.",
+                    "Doing nothing (or investing more)."
+                ],
+                correct: 2,
+                explanation: "Exactly. Inaction is often the most profitable action in investing. If you have surplus cash, investing more is even better."
+            },
+            {
+                question: "If you sell your investments when the market is down 5%, you make the loss...",
+                options: [
+                    "Temporary.",
+                    "Permanent.",
+                    "Tax-free."
+                ],
+                correct: 1,
+                explanation: "Correct. A drop in portfolio value is 'notional' (on paper). It only becomes a REAL loss when you hit the sell button."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        // DOM Elements
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const feedbackEl = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const progressFill = document.getElementById('progress');
+        const quizBox = document.getElementById('quiz-box');
+        const resultSection = document.getElementById('result-section');
+        const scoreDisplay = document.getElementById('score-display');
+        const scoreMessage = document.getElementById('score-message');
+        const whatsappLink = document.getElementById('whatsapp-share');
+
+        function loadQuestion() {
+            // Reset UI
+            const q = questions[currentQuestionIndex];
+            questionEl.textContent = q.question;
+            optionsEl.innerHTML = '';
+            feedbackEl.style.display = 'none';
+            nextBtn.style.display = 'none';
+            
+            // Update Progress
+            const progress = ((currentQuestionIndex) / questions.length) * 100;
+            progressFill.style.width = `${progress}%`;
+
+            // Create Options
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIndex, btnElement) {
+            const q = questions[currentQuestionIndex];
+            const buttons = optionsEl.getElementsByClassName('option-btn');
+            
+            // Disable all buttons
+            for (let btn of buttons) {
+                btn.disabled = true;
+            }
+
+            if (selectedIndex === q.correct) {
+                btnElement.classList.add('correct');
+                feedbackEl.innerHTML = `<strong>✅ Correct!</strong> ${q.explanation}`;
+                score++;
+            } else {
+                btnElement.classList.add('wrong');
+                buttons[q.correct].classList.add('correct'); // Show correct one
+                feedbackEl.innerHTML = `<strong>❌ Not quite.</strong> ${q.explanation}`;
+            }
+
+            feedbackEl.style.display = 'block';
+            nextBtn.style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizBox.style.display = 'none';
+            resultSection.style.display = 'block';
+            scoreDisplay.textContent = `${score}/${questions.length}`;
+            
+            // Update Message based on score
+            if(score === 5) scoreMessage.textContent = "🏆 Expert Investor! You have nerves of steel.";
+            else if(score >= 3) scoreMessage.textContent = "👍 Good job! You understand the basics of volatility.";
+            else scoreMessage.textContent = "📚 Time to learn! Let's review your portfolio strategy.";
+
+            // Prepare WhatsApp Link
+            const text = `I just scored ${score}/${questions.length} on the Wealthstory Market Scenario Quiz! How market-ready are you?`;
+            whatsappLink.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+        }
+
+        // Initialize
+        loadQuestion();
+
+    </script>
+</body>
+</html>
